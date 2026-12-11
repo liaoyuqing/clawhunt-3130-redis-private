@@ -13,11 +13,9 @@ variables {
 run "private_only_instance" {
   command = plan
 
-  assert {
-    condition     = alicloud_kvstore_instance.main.enable_public == false
-    error_message = "实例必须关闭公网连接：enable_public 必须为 false。"
-  }
-
+  # 公网关闭不靠 deprecated 的 enable_public（已从实例删掉），而由「模块不创建
+  # alicloud_kvstore_connection」这一事实保证；该事实由 tests/verify.py --network 对
+  # plan.json 断言（无连接资源 / 实例属性无 enable_public / 无公网开关为 true）。
   assert {
     condition     = alicloud_kvstore_instance.main.vswitch_id == var.vswitch_id
     error_message = "实例必须只落在数据子网交换机上。"

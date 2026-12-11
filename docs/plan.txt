@@ -1,4 +1,4 @@
-# Real terraform plan output (terraform 1.9.8, -no-color). Absolute workspace paths were replaced with repository-relative paths.
+
 Terraform used the selected providers to generate the following execution
 plan. Resource actions are indicated with the following symbols:
   + create
@@ -106,7 +106,7 @@ Terraform will perform the following actions:
       + connection_string           = (known after apply)
       + db_instance_name            = "memberspace-dev-redis"
       + enable_backup_log           = 0
-      + enable_public               = false
+      + enable_public               = (known after apply)
       + encryption_key              = (known after apply)
       + encryption_name             = (known after apply)
       + end_time                    = (known after apply)
@@ -212,18 +212,3 @@ Changes to Outputs:
   + redis_credential_name          = "memberspace-dev-redis-app-rw"
   + redis_private_hostname         = (known after apply)
   + redis_readonly_credential_name = "memberspace-dev-redis-cache-ro"
-
-Warning: "enable_public": [DEPRECATED] Field 'enable_public' has been deprecated from version 1.101.0. Please use resource 'alicloud_kvstore_connection' instead.
-
-  with module.redis.alicloud_kvstore_instance.main,
-  on ..\..\modules\redis\main.tf line 10, in resource "alicloud_kvstore_instance" "main":
-  10: resource "alicloud_kvstore_instance" "main" {
-
-(and one more similar warning elsewhere)
-
-─────────────────────────────────────────────────────────────────────────────
-
-Saved the plan to: out\dev.tfplan
-
-To perform exactly these actions, run the following command to apply:
-    terraform apply "out/dev.tfplan"

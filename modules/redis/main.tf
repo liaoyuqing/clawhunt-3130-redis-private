@@ -28,10 +28,10 @@ resource "alicloud_kvstore_instance" "main" {
   # 也不写任何字面量；plan 阶段该值为未知（null）且 sensitive_values.password=true。
   password = tostring(random_password.default.result)
 
-  # 显式关闭公网连接。alicloud_kvstore_connection（1.101.0+）是公网连接资源，本模块不创建它；
-  # 在不建连接资源的前提下，enable_public = false 是唯一能显式声明「不开公网」的字段。
-  # 该字段自 1.101.0 起标记 deprecated，terraform validate 会输出一条警告，属预期。
-  enable_public = false
+  # 不开公网：本模块不创建 alicloud_kvstore_connection（provider 1.101.0+ 的公网连接资源），
+  # 没有该资源就不存在公网 endpoint。已删除 deprecated 的 enable_public —— 它没有实际作用，
+  # 且未来版本默认值可能翻转，删掉比依赖它更安全；AC1 由 tests/network.tftest.hcl 与
+  # tests/verify.py 对 plan.json 的断言覆盖（无连接资源、实例属性无 enable_public、无公网开关为 true）。
 
   # 参数：只淘汰带 TTL 的键（volatile-lru），并开启 AOF 持久化。
   config = {

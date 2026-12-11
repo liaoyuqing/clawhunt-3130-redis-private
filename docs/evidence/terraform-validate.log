@@ -1,11 +1,5 @@
+$ terraform validate   # modules/redis
+Success! The configuration is valid.
 
-Warning: "enable_public": [DEPRECATED] Field 'enable_public' has been deprecated from version 1.101.0. Please use resource 'alicloud_kvstore_connection' instead.
-
-  with alicloud_kvstore_instance.main,
-  on main.tf line 10, in resource "alicloud_kvstore_instance" "main":
-  10: resource "alicloud_kvstore_instance" "main" {
-
-Success! The configuration is valid, but there were some validation warnings
-as shown above.
 
 exit=0

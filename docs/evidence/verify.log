@@ -2,9 +2,11 @@
 [PASS] security_ips symmetric difference empty    |expected^actual|=0
 [PASS] security_ips has exactly 2 entries         len=2
 [PASS] no wildcard CIDR in security_ips           wildcards=0
-[PASS] enable_public is false                     enable_public=False
+[PASS] instance attributes carry no enable_public key instance attrs=45
 [PASS] instance bound to data vswitch             vswitch_id=vsw-doc-data-subnet
-[PASS] no public connection resource in plan      kvstore_connection refs=0
+[PASS] no alicloud_kvstore_connection resource planned planned resource types=4
+[PASS] instance change.after has no enable_public after attrs=45
+[PASS] no public-network switch set to true in plan hits=[]
 [PASS] engine_version is 7.0                      engine_version=7.0
 [PASS] maxmemory-policy == volatile-lru           volatile-lru
 [PASS] appendonly == yes                          yes
@@ -34,6 +36,6 @@
 [PASS] no root output is sensitive                sensitive=[]
 [PASS] no non-empty password string in plan json  matches=0
 
-summary: 33 passed, 0 failed, 33 total
+summary: 35 passed, 0 failed, 35 total
 
 exit=0

@@ -239,7 +239,6 @@
                 "dry_run": null,
                 "effective_time": null,
                 "enable_backup_log": 0,
-                "enable_public": false,
                 "engine_version": "7.0",
                 "force_upgrade": true,
                 "global_instance": null,
@@ -619,7 +618,6 @@
           "dry_run": null,
           "effective_time": null,
           "enable_backup_log": 0,
-          "enable_public": false,
           "engine_version": "7.0",
           "force_upgrade": true,
           "global_instance": null,
@@ -673,6 +671,7 @@
           "config": {},
           "connection_domain": true,
           "connection_string": true,
+          "enable_public": true,
           "encryption_key": true,
           "encryption_name": true,
           "end_time": true,
@@ -1294,9 +1293,6 @@
                       "var.instance_name"
                     ]
                   },
-                  "enable_public": {
-                    "constant_value": false
-                  },
                   "engine_version": {
                     "references": [
                       "var.engine_version"
@@ -1577,9 +1573,21 @@
   },
   "relevant_attributes": [
     {
-      "resource": "module.redis.alicloud_kvstore_account.app_rw",
+      "resource": "module.redis.alicloud_kvstore_account.cache_ro",
       "attribute": [
-        "account_name"
+        "account_privilege"
+      ]
+    },
+    {
+      "resource": "module.redis.random_password.cache_ro",
+      "attribute": [
+        "result"
+      ]
+    },
+    {
+      "resource": "module.redis.alicloud_kms_secret.app_rw",
+      "attribute": [
+        "secret_name"
       ]
     },
     {
@@ -1592,6 +1600,36 @@
       "resource": "module.redis.alicloud_kvstore_account.cache_ro",
       "attribute": [
         "account_name"
+      ]
+    },
+    {
+      "resource": "module.redis.alicloud_kvstore_instance.main",
+      "attribute": [
+        "connection_domain"
+      ]
+    },
+    {
+      "resource": "module.redis.alicloud_kms_secret.default",
+      "attribute": [
+        "secret_name"
+      ]
+    },
+    {
+      "resource": "module.redis.alicloud_kvstore_account.app_rw",
+      "attribute": [
+        "account_name"
+      ]
+    },
+    {
+      "resource": "module.redis.random_password.default",
+      "attribute": [
+        "result"
+      ]
+    },
+    {
+      "resource": "module.redis.random_password.app_rw",
+      "attribute": [
+        "result"
       ]
     },
     {
@@ -1604,48 +1642,6 @@
       "resource": "module.redis.alicloud_kms_secret.cache_ro",
       "attribute": [
         "secret_name"
-      ]
-    },
-    {
-      "resource": "module.redis.alicloud_kms_secret.default",
-      "attribute": [
-        "secret_name"
-      ]
-    },
-    {
-      "resource": "module.redis.alicloud_kms_secret.app_rw",
-      "attribute": [
-        "secret_name"
-      ]
-    },
-    {
-      "resource": "module.redis.alicloud_kvstore_instance.main",
-      "attribute": [
-        "connection_domain"
-      ]
-    },
-    {
-      "resource": "module.redis.alicloud_kvstore_account.cache_ro",
-      "attribute": [
-        "account_privilege"
-      ]
-    },
-    {
-      "resource": "module.redis.random_password.app_rw",
-      "attribute": [
-        "result"
-      ]
-    },
-    {
-      "resource": "module.redis.random_password.cache_ro",
-      "attribute": [
-        "result"
-      ]
-    },
-    {
-      "resource": "module.redis.random_password.default",
-      "attribute": [
-        "result"
       ]
     }
   ],
@@ -1687,7 +1683,7 @@
       ]
     }
   ],
-  "timestamp": "2026-12-11T05:45:10Z",
+  "timestamp": "2026-12-11T07:08:10Z",
   "applyable": true,
   "complete": true,
   "errored": false

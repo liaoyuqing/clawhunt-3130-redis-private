@@ -23,7 +23,7 @@
 modules/redis/            # 模块本体
   versions.tf             # Terraform 与 provider 版本约束
   variables.tf            # instance_class / engine_version / backup_period / backup_time / ssl_enabled 等
-  main.tf                 # 实例：数据子网、关公网、白名单、备份窗口、volatile-lru + AOF、释放保护
+  main.tf                 # 实例：数据子网、白名单、备份窗口、volatile-lru + AOF、释放保护（无公网连接资源）
   accounts.tf             # 三条 random_password（default/app_rw/cache_ro）+ 两条受管账号 + 三条 KMS 凭据
   outputs.tf              # 私网主机名、端口、凭据名（不含口令）
   tests/                  # terraform test：network / params / accounts / outputs / validation
@@ -35,7 +35,7 @@ envs/dev/                 # 调用示例
 docs/key-prefixes.md      # 四类 key 前缀与淘汰说明（正文本体）
 docs/plan.txt             # 真实 terraform plan 输出存档
 docs/evidence/            # fmt / validate / test / verify / conn / eviction 的真实命令输出
-tests/verify.py           # 对 plan JSON 的 33 条断言（网络 7、参数 7、口令 4、账号 10、卫生 1、输出 4）
+tests/verify.py           # 对 plan JSON 的 35 条断言（网络 9、参数 7、口令 4、账号 10、卫生 1、输出 4）
 tests/conn_test.py        # redis-cli 三例连接验证（需真实实例）
 tests/eviction_test.py    # volatile-lru 淘汰实测（本地临时实例）
 tests/render_auth_proof.py# 把脱敏日志渲染成 screenshots/redis-auth.png
@@ -140,11 +140,16 @@ redis-cli -h <redis-host> -p <redis-port> -a <password> PING
 ## 9. 私网与白名单（AC1）
 
 - 实例 `vswitch_id` 只指向数据子网交换机；模块里没有公网连接资源（`alicloud_kvstore_connection` 引用 0 处）。
-- `enable_public = false` 显式关闭公网连接。provider 自 1.101.0 起把该字段标记 deprecated（建议改用连接资源），
-  但「不创建连接资源」本身不能表达「显式关闭」，故保留并在 `terraform validate` 输出里带一条 deprecation 警告，属预期。
+- **不开公网不靠 `enable_public`**：该字段自 provider 1.101.0 起 deprecated，且是 Optional+Computed（默认值可能随版本翻转），
+  已从模块中删除。真正的保证是模块不创建 `alicloud_kvstore_connection`（公网连接资源，引用 0 处）——
+  没有该资源就没有公网 endpoint。因此 `terraform validate` 现在**零警告**。
+  注意 provider schema 仍保留该 computed 属性，`docs/plan.txt` 里会看到 `enable_public = (known after apply)`，
+  但 plan JSON 的 `change.after` 不含该键，模块也从未设置它。
 - `security_ips` 由调用方整表传入，模块不拼接、不追加默认值；`validation` 强制集合等于 `{app_subnet_cidr, bastion_cidr}`。
-- `docs/plan.txt` 是真实 plan：`Plan: 9 to add, 0 to change, 0 to destroy`，其中 `enable_public = false`、`password = (sensitive value)`、
-  `security_ips` 恰为两条网段。`tests/verify.py --network` 对 plan JSON 做集合对称差断言（差集 0）。
+- `docs/plan.txt` 是真实 plan：`Plan: 9 to add, 0 to change, 0 to destroy`，其中 `password = (sensitive value)`、
+  `security_ips` 恰为两条网段。`tests/verify.py --network` 做 9 条断言：集合对称差 0、恰 2 条、无通配、
+  实例属性无 `enable_public`、绑定数据 vswitch、plan 无连接资源、`change.after` 无 `enable_public`、
+  全 plan 无公网开关为 true、engine 7.0。
 
 ## 10. 变更窗口、闪断与回退
 
@@ -169,14 +174,14 @@ redis-cli -h <redis-host> -p <redis-port> -a <password> PING
 | 命令 | 结果 | 日志 |
 | --- | --- | --- |
 | `terraform fmt -check -recursive` | 退出码 0，无待格式化文件 | `docs/evidence/terraform-fmt-check.log` |
-| `terraform validate` | `Success!`（仅 1 条 `enable_public` deprecation 警告） | `docs/evidence/terraform-validate.log` |
+| `terraform validate` | `Success! The configuration is valid.`（零警告） | `docs/evidence/terraform-validate.log` |
 | `terraform test`（modules/redis） | `Success! 9 passed, 0 failed` | `docs/evidence/terraform-test.log` |
 | `terraform plan`（envs/dev） | `Plan: 9 to add, 0 to change, 0 to destroy` | `docs/plan.txt`、`out/plan.json` |
-| `python tests/verify.py --all` | `33 passed, 0 failed` | `docs/evidence/verify.log` |
+| `python tests/verify.py --all` | `35 passed, 0 failed` | `docs/evidence/verify.log` |
 | `python tests/conn_test.py` | `3 passed, 0 failed`（PONG / NOAUTH / WRONGPASS） | `docs/evidence/conn.log` |
 | `python tests/eviction_test.py` | `4 passed, 0 failed`（queue 50/50，cache 9838 < 20000） | `docs/evidence/eviction.log` |
 
-`terraform test` 的五个文件：`network.tftest.hcl`（公网关闭、白名单集合等式、数据子网）、`params.tftest.hcl`（策略/AOF/备份/SSL/释放保护 + 变量透传）、`accounts.tftest.hcl`（default 口令由 random_password 生成、受管账号恰两条且命名固定、KMS 恰三条）、`outputs.tftest.hcl`（输出不含口令、含 default 凭据名）、`validation.tftest.hcl`（多网段与非法版本必须失败）。
+`terraform test` 的五个文件：`network.tftest.hcl`（白名单集合等式、数据子网、无通配）、`params.tftest.hcl`（策略/AOF/备份/SSL/释放保护 + 变量透传）、`accounts.tftest.hcl`（default 口令由 random_password 生成、受管账号恰两条且命名固定、KMS 恰三条）、`outputs.tftest.hcl`（输出不含口令、含 default 凭据名）、`validation.tftest.hcl`（多网段与非法版本必须失败）。
 
 `tests/verify.sh` 是 `verify.py` 的薄封装，供 Linux/macOS CI 调用；Windows 上直接跑 `python tests/verify.py`，不需要 bash。
 
@@ -201,6 +206,7 @@ redis-cli -h <redis-host> -p <redis-port> -a <password> PING
 ## 15. 已知限制
 
 - 本仓库未在真实阿里云账号上 `apply`（无云凭据）：AC1/AC4 的证据是真实 `terraform plan` 与 `mock_provider` 下的 `terraform test`，不是线上实例截图。
-- `enable_public` 自 provider 1.101.0 起 deprecated（本仓库锁 1.295.0），`validate` 会输出 1 条警告；迁移到 `alicloud_kvstore_connection` 语义后可去掉。
+- 公网关闭由「不创建 `alicloud_kvstore_connection`」保证，不依赖 deprecated 的 `enable_public`（已删除，validate 零警告）；
+  若将来接入公网连接，必须显式新增该资源并重跑本模块的 network 断言。
 - 三条 `random_password` 带 `lifecycle.prevent_destroy`，因此 `terraform test` 只跑 `command = plan`（apply 会被 teardown 的 destroy 拦住）；口令来源由 `verify.py` 对 plan.json 的 `configuration` 引用与 `sensitive_values.password` 断言覆盖。
 - `random_password` 的 `override_special = "_-+="` 是为了兼容 `redis-cli -a` 与 URL 传参；如企业口令策略要求更多特殊字符，改这一处即可。

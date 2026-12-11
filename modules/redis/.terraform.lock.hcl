@@ -6,6 +6,7 @@ provider "registry.terraform.io/aliyun/alicloud" {
   constraints = "~> 1.226"
   hashes = [
     "h1:DFyfzivvHxwNk5ybekruZeDEDUJ8Qxqc32etqrg5y9w=",
+    "h1:hKfK5nfBXpMG3uOfU/oCHy2a7c62rHfqNJuizwnrKgc=",
     "zh:1102e64f861b71abbcafd58d94c588b18a96fa3a29f4513247c7c93c7a433cc3",
     "zh:206264d1c48a9a2c2d41c6b4785a38558f4b9b249f48b51b59fc2bdf6322a204",
     "zh:26a3492767dfecc531e9fad7d5d21ae312e37eec57343e6613ed4431dc62f095",

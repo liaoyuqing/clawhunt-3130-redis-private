@@ -76,14 +76,50 @@ def group_network(plan):
     check("network", "security_ips has exactly 2 entries", len(actual) == 2, "len=%d" % len(actual))
     check("network", "no wildcard CIDR in security_ips", "0.0.0.0/0" not in actual,
           "wildcards=%d" % len([c for c in actual if c.endswith("/0")]))
-    check("network", "enable_public is false", inst.get("enable_public") is False,
-          "enable_public=%s" % inst.get("enable_public"))
+    check("network", "instance attributes carry no enable_public key",
+          "enable_public" not in json.dumps(inst),
+          "instance attrs=%d" % len(inst))
     check("network", "instance bound to data vswitch",
           inst.get("vswitch_id") == variables.get("vswitch_id", {}).get("value"),
           "vswitch_id=%s" % inst.get("vswitch_id"))
-    check("network", "no public connection resource in plan",
-          "alicloud_kvstore_connection" not in json.dumps(plan),
-          "kvstore_connection refs=0")
+    planned_types = set()
+    root = plan.get("planned_values", {}).get("root_module", {})
+    for mod in [root] + root.get("child_modules", []):
+        for res in mod.get("resources", []):
+            planned_types.add(res.get("type"))
+    check("network", "no alicloud_kvstore_connection resource planned",
+          "alicloud_kvstore_connection" not in planned_types
+          and "alicloud_kvstore_connection" not in json.dumps(plan),
+          "planned resource types=%d" % len(planned_types))
+
+    # 没有连接资源就没有公网 endpoint；再用两条断言防止公网开关回流。
+    changes = plan.get("resource_changes", []) or []
+    inst_change = [c for c in changes
+                   if c.get("address", "").endswith("alicloud_kvstore_instance.main")]
+    after_keys = sorted((inst_change[0].get("change", {}).get("after") or {}).keys()) \
+        if inst_change else []
+    check("network", "instance change.after has no enable_public",
+          bool(after_keys) and "enable_public" not in after_keys,
+          "after attrs=%d" % len(after_keys))
+
+    public_hits = []
+
+    def walk(node, path=""):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k == "after_unknown":
+                    continue  # 未设置的属性在这里恒为 true，不代表公网开启
+                if k in ("enable_public", "publicly_accessible",
+                         "public_endpoint", "public_connection") and v is True:
+                    public_hits.append(path + "/" + k)
+                walk(v, path + "/" + k)
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                walk(v, path + "/%d" % i)
+
+    walk(plan)
+    check("network", "no public-network switch set to true in plan",
+          not public_hits, "hits=%s" % public_hits[:5])
     check("network", "engine_version is 7.0", inst.get("engine_version") == "7.0",
           "engine_version=%s" % inst.get("engine_version"))
 
