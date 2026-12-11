@@ -1,0 +1,14 @@
+# 复制为 terraform.tfvars 后按实际网络工单填写；示例网段为 RFC1918 文档网段，不是任何真实环境地址。
+region          = "cn-hangzhou"
+name            = "memberspace-dev"
+instance_class  = "redis.master.small.default"
+engine_version  = "7.0"
+backup_period   = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+backup_time     = "02:00Z-03:00Z"
+ssl_enabled     = true
+app_subnet_cidr = "10.20.1.0/24"
+bastion_cidr    = "10.20.2.0/24"
+security_ips    = ["10.20.1.0/24", "10.20.2.0/24"]
+vswitch_id      = "vsw-doc-data-subnet"
+zone_id         = null
+payment_type    = "PostPaid"

@@ -1,0 +1,15 @@
+# volatile-lru eviction test (real run, local throw-away instance)
+maxmemory          = 8388608 bytes (CONFIG GET)
+maxmemory-policy   = volatile-lru (CONFIG GET)
+used_memory        = 8.00M
+evicted_keys       = 10162
+dbsize             = 9888
+queue: keys written= 50, still present = 50
+cache: keys written= 20000, still present = 9838
+
+[PASS] queue: keys all survive (no TTL => not volatile)
+[PASS] cache: keys partially evicted (9838 < 20000)
+[PASS] evicted_keys > 0 (10162)
+[PASS] policy in effect is volatile-lru
+
+summary: 4 passed, 0 failed, 4 total

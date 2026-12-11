@@ -1,0 +1,82 @@
+﻿# terraform test (modules/redis: network, params, outputs, validation)
+tests\network.tftest.hcl... in progress
+  run "private_only_instance"... pass
+
+Warning: "enable_public": [DEPRECATED] Field 'enable_public' has been deprecated from version 1.101.0. Please use resource 'alicloud_kvstore_connection' instead.
+
+  with alicloud_kvstore_instance.main,
+  on main.tf line 2, in resource "alicloud_kvstore_instance" "main":
+   2: resource "alicloud_kvstore_instance" "main" {
+
+(and one more similar warning elsewhere)
+
+Warning: Deprecated attribute
+
+  on tests\network.tftest.hcl line 17, in run "private_only_instance":
+  17:     condition     = alicloud_kvstore_instance.main.enable_public == false
+
+The attribute "enable_public" is deprecated. Refer to the provider
+documentation for details.
+
+tests\network.tftest.hcl... tearing down
+tests\network.tftest.hcl... pass
+tests\outputs.tftest.hcl... in progress
+  run "outputs_carry_no_password"... pass
+
+Warning: "enable_public": [DEPRECATED] Field 'enable_public' has been deprecated from version 1.101.0. Please use resource 'alicloud_kvstore_connection' instead.
+
+  with alicloud_kvstore_instance.main,
+  on main.tf line 2, in resource "alicloud_kvstore_instance" "main":
+   2: resource "alicloud_kvstore_instance" "main" {
+
+(and 2 more similar warnings elsewhere)
+
+tests\outputs.tftest.hcl... tearing down
+tests\outputs.tftest.hcl... pass
+tests\params.tftest.hcl... in progress
+  run "parameters_and_protection"... pass
+
+Warning: "enable_public": [DEPRECATED] Field 'enable_public' has been deprecated from version 1.101.0. Please use resource 'alicloud_kvstore_connection' instead.
+
+  with alicloud_kvstore_instance.main,
+  on main.tf line 2, in resource "alicloud_kvstore_instance" "main":
+   2: resource "alicloud_kvstore_instance" "main" {
+
+(and one more similar warning elsewhere)
+
+  run "backup_variables_are_wired"... pass
+
+Warning: "enable_public": [DEPRECATED] Field 'enable_public' has been deprecated from version 1.101.0. Please use resource 'alicloud_kvstore_connection' instead.
+
+  with alicloud_kvstore_instance.main,
+  on main.tf line 2, in resource "alicloud_kvstore_instance" "main":
+   2: resource "alicloud_kvstore_instance" "main" {
+
+(and one more similar warning elsewhere)
+
+tests\params.tftest.hcl... tearing down
+tests\params.tftest.hcl... pass
+tests\validation.tftest.hcl... in progress
+  run "reject_extra_security_ip"... pass
+
+Warning: "enable_public": [DEPRECATED] Field 'enable_public' has been deprecated from version 1.101.0. Please use resource 'alicloud_kvstore_connection' instead.
+
+  with alicloud_kvstore_instance.main,
+  on main.tf line 2, in resource "alicloud_kvstore_instance" "main":
+   2: resource "alicloud_kvstore_instance" "main" {
+
+
+  run "reject_unsupported_engine_version"... pass
+
+Warning: "enable_public": [DEPRECATED] Field 'enable_public' has been deprecated from version 1.101.0. Please use resource 'alicloud_kvstore_connection' instead.
+
+  with alicloud_kvstore_instance.main,
+  on main.tf line 2, in resource "alicloud_kvstore_instance" "main":
+   2: resource "alicloud_kvstore_instance" "main" {
+
+
+tests\validation.tftest.hcl... tearing down
+tests\validation.tftest.hcl... pass
+
+Success! 6 passed, 0 failed.
+test exit=0

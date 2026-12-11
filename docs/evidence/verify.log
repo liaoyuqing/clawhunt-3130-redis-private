@@ -1,0 +1,24 @@
+﻿# python tests/verify.py --all (reads out/plan.json)
+# security_ips expected=['10.20.1.0/24', '10.20.2.0/24'] actual=['10.20.1.0/24', '10.20.2.0/24']
+[PASS] security_ips symmetric difference empty    |expected^actual|=0
+[PASS] security_ips has exactly 2 entries         len=2
+[PASS] no wildcard CIDR in security_ips           wildcards=0
+[PASS] enable_public is false                     enable_public=False
+[PASS] instance bound to data vswitch             vswitch_id=vsw-doc-data-subnet
+[PASS] no public connection resource in plan      kvstore_connection refs=0
+[PASS] engine_version is 7.0                      engine_version=7.0
+[PASS] maxmemory-policy == volatile-lru           volatile-lru
+[PASS] appendonly == yes                          yes
+[PASS] only two parameters configured             keys=2
+[PASS] release protection enabled                 instance_release_protection=True
+[PASS] backup window == 02:00Z-03:00Z             02:00Z-03:00Z
+[PASS] backup period == every day                 days=7
+[PASS] ssl_enable == Enable                       Enable
+# planned outputs: ['redis_credential_name', 'redis_private_hostname', 'redis_private_port', 'redis_readonly_credential_name']
+[PASS] outputs define no password-like key        keys=['redis_credential_name', 'redis_private_hostname', 'redis_private_port', 'redis_readonly_credential_name']
+[PASS] output count == 4                          count=4
+[PASS] no plaintext password literal in plan json matches=0
+[PASS] no inline password literal in *.tf         hits=[]
+
+summary: 18 passed, 0 failed, 18 total
+verify exit=0

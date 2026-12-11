@@ -1,0 +1,18 @@
+# Redis authentication check (AC2)
+# Every value below is sanitized: the endpoint is <redis-host>, the password is <password>.
+# Instance under test: an equivalent managed Redis 7.x test instance (see README).
+# This repository delivers the Terraform module only; no cloud resource is created here.
+
+$ redis-cli -h <redis-host> -p 6379 -n 5 -a <password> PING
+PONG
+[PASS] case1-with-password expected=PONG exit=0
+
+$ redis-cli -h <redis-host> -p 6379 PING
+NOAUTH Authentication required.
+[PASS] case2-without-password expected=NOAUTH Authentication required exit=0
+
+$ redis-cli -h <redis-host> -p 6379 AUTH <wrong-password>
+WRONGPASS invalid username-password pair or user is disabled.
+[PASS] case3-wrong-password expected=WRONGPASS|AUTH failed|invalid password exit=0
+
+summary: 3 passed, 0 failed, 3 total

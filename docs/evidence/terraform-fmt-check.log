@@ -1,0 +1,2 @@
+﻿# terraform fmt -check -recursive (exit 0 == all files formatted)
+fmt exit=0
