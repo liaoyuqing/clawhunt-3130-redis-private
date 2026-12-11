@@ -29,7 +29,11 @@
 [PASS] kms secrets are exactly 3                  count=3
 [PASS] kms names cover default/app_rw/cache_ro    names=['memberspace-dev-redis-app-rw', 'memberspace-dev-redis-cache-ro', 'memberspace-dev-redis-default']
 [PASS] root outputs still have no password key    keys=['redis_credential_name', 'redis_private_hostname', 'redis_private_port', 'redis_readonly_credential_name']
+[PASS] root outputs are the 4 expected keys       keys=['redis_credential_name', 'redis_private_hostname', 'redis_private_port', 'redis_readonly_credential_name']
+[PASS] accounts output references no password/secret_data refs=14 bad=[]
+[PASS] no root output is sensitive                sensitive=[]
+[PASS] no non-empty password string in plan json  matches=0
 
-summary: 29 passed, 0 failed, 29 total
+summary: 33 passed, 0 failed, 33 total
 
 exit=0

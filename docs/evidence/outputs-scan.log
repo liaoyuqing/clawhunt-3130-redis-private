@@ -1,0 +1,16 @@
+# AC4 output-surface scan (real run, out/plan.json pretty-printed from terraform show -json)
+$ grep -c '"password": "[^"]\+' out/plan.json
+0
+$ grep -c '"password": true' out/plan.json
+3
+$ grep -c '"password": null' out/plan.json
+0
+$ grep -c '"account_password": true' out/plan.json
+6
+$ grep -c '"account_password": null' out/plan.json
+0
+# root output keys and sensitivity (python, same plan json)
+redis_credential_name sensitive= False value= 'memberspace-dev-redis-app-rw'
+redis_private_hostname sensitive= False value= None
+redis_private_port sensitive= False value= None
+redis_readonly_credential_name sensitive= False value= 'memberspace-dev-redis-cache-ro'

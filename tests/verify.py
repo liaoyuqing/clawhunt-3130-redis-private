@@ -220,16 +220,45 @@ def group_accounts(plan):
           not [n for n in outputs if "password" in n.lower()], "keys=%s" % sorted(outputs))
 
 
+def group_outputs(plan):
+    """AC4: the output surface is credential names only; passwords stay in state/KMS."""
+    outputs = plan.get("planned_values", {}).get("outputs", {}) or {}
+    names = sorted(outputs.keys())
+    expected = ["redis_credential_name", "redis_private_hostname",
+                "redis_private_port", "redis_readonly_credential_name"]
+    check("outputs", "root outputs are the 4 expected keys", names == expected,
+          "keys=%s" % names)
+
+    mod_out = (module_configuration(plan).get("outputs") or {})
+    accounts_out = mod_out.get("accounts") or {}
+    refs = (accounts_out.get("expression") or {}).get("references") or []
+    bad = [r for r in refs
+           if "random_password" in r or "secret_data" in r or "password" in r.lower()]
+    check("outputs", "accounts output references no password/secret_data",
+          bool(refs) and not bad, "refs=%d bad=%s" % (len(refs), bad))
+
+    sensitive = [k for k, v in outputs.items() if v.get("sensitive")]
+    check("outputs", "no root output is sensitive", not sensitive,
+          "sensitive=%s" % sensitive)
+
+    blob = json.dumps(plan)
+    non_empty = re.findall(r'"password"\s*:\s*"[^"]+"', blob)
+    check("outputs", "no non-empty password string in plan json",
+          not non_empty, "matches=%d" % len(non_empty))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--network", action="store_true")
     ap.add_argument("--params", action="store_true")
     ap.add_argument("--secrets", action="store_true")
     ap.add_argument("--accounts", action="store_true")
+    ap.add_argument("--outputs", action="store_true")
     ap.add_argument("--all", action="store_true")
     args = ap.parse_args()
-    if not any([args.network, args.params, args.secrets, args.accounts, args.all]):
-        ap.error("pick at least one of --network --params --secrets --accounts --all")
+    if not any([args.network, args.params, args.secrets, args.accounts,
+                args.outputs, args.all]):
+        ap.error("pick at least one of --network --params --secrets --accounts --outputs --all")
 
     plan = load_plan()
     if args.all or args.network:
@@ -240,6 +269,8 @@ def main():
         group_secrets(plan)
     if args.all or args.accounts:
         group_accounts(plan)
+    if args.all or args.outputs:
+        group_outputs(plan)
 
     failed = [r for r in RESULTS if not r[2]]
     print("")

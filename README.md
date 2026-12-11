@@ -35,7 +35,7 @@ envs/dev/                 # 调用示例
 docs/key-prefixes.md      # 四类 key 前缀与淘汰说明（正文本体）
 docs/plan.txt             # 真实 terraform plan 输出存档
 docs/evidence/            # fmt / validate / test / verify / conn / eviction 的真实命令输出
-tests/verify.py           # 对 plan JSON 的 29 条断言（网络 7、参数 7、口令 4、账号 10、卫生 1）
+tests/verify.py           # 对 plan JSON 的 33 条断言（网络 7、参数 7、口令 4、账号 10、卫生 1、输出 4）
 tests/conn_test.py        # redis-cli 三例连接验证（需真实实例）
 tests/eviction_test.py    # volatile-lru 淘汰实测（本地临时实例）
 tests/render_auth_proof.py# 把脱敏日志渲染成 screenshots/redis-auth.png
@@ -172,7 +172,7 @@ redis-cli -h <redis-host> -p <redis-port> -a <password> PING
 | `terraform validate` | `Success!`（仅 1 条 `enable_public` deprecation 警告） | `docs/evidence/terraform-validate.log` |
 | `terraform test`（modules/redis） | `Success! 9 passed, 0 failed` | `docs/evidence/terraform-test.log` |
 | `terraform plan`（envs/dev） | `Plan: 9 to add, 0 to change, 0 to destroy` | `docs/plan.txt`、`out/plan.json` |
-| `python tests/verify.py --all` | `29 passed, 0 failed` | `docs/evidence/verify.log` |
+| `python tests/verify.py --all` | `33 passed, 0 failed` | `docs/evidence/verify.log` |
 | `python tests/conn_test.py` | `3 passed, 0 failed`（PONG / NOAUTH / WRONGPASS） | `docs/evidence/conn.log` |
 | `python tests/eviction_test.py` | `4 passed, 0 failed`（queue 50/50，cache 9838 < 20000） | `docs/evidence/eviction.log` |
 
