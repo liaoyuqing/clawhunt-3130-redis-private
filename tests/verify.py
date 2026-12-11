@@ -5,6 +5,7 @@ Usage:
     python tests/verify.py --network
     python tests/verify.py --params
     python tests/verify.py --secrets
+    python tests/verify.py --accounts
     python tests/verify.py --all
 
 Input: out/plan.json produced by
@@ -132,15 +133,78 @@ def group_secrets(plan):
     check("secrets", "no inline password literal in *.tf", not hits, "hits=%s" % hits)
 
 
+def module_resources(plan):
+    return child_module(plan, "module.redis").get("resources", [])
+
+
+def find_resource_full(mod, rtype, rname):
+    for res in mod.get("resources", []):
+        if res.get("type") == rtype and res.get("name") == rname:
+            return res
+    raise SystemExit("resource %s.%s not found in plan" % (rtype, rname))
+
+
+def module_configuration(plan):
+    rm = plan.get("configuration", {}).get("root_module", {})
+    return (rm.get("module_calls", {}).get("redis", {}) or {}).get("module", {}) or {}
+
+
+def group_accounts(plan):
+    mod = child_module(plan, "module.redis")
+    res = find_resource_full(mod, "alicloud_kvstore_instance", "main")
+    vals = res.get("values") or {}
+    sens = res.get("sensitive_values") or {}
+
+    # (1) 内置 default 账号口令不是字面量：plan 阶段未知(null)，且被标记 sensitive。
+    check("accounts", "instance password is not a literal", vals.get("password") is None,
+          "password=%r" % (vals.get("password"),))
+    check("accounts", "instance password marked sensitive", sens.get("password") is True,
+          "sensitive_values.password=%s" % (sens.get("password"),))
+
+    expr = None
+    for r in module_configuration(plan).get("resources", []):
+        if r.get("type") == "alicloud_kvstore_instance" and r.get("name") == "main":
+            expr = (r.get("expressions") or {}).get("password")
+    refs = (expr or {}).get("references") or []
+    check("accounts", "instance password references random_password.default.result",
+          "random_password.default.result" in refs, "refs=%s" % refs)
+
+    # (2) 受管账号恰两条、命名与权限固定，且没有一条叫 default。
+    accounts = [r for r in module_resources(plan) if r.get("type") == "alicloud_kvstore_account"]
+    names = sorted((r.get("values") or {}).get("account_name") for r in accounts)
+    privs = sorted((r.get("values") or {}).get("account_privilege") for r in accounts)
+    check("accounts", "managed accounts are exactly 2", len(accounts) == 2, "count=%d" % len(accounts))
+    check("accounts", "account names are app_rw/cache_ro", names == ["app_rw", "cache_ro"],
+          "names=%s" % names)
+    check("accounts", "privileges are RoleReadWrite/RoleReadOnly",
+          privs == ["RoleReadOnly", "RoleReadWrite"], "privileges=%s" % privs)
+    check("accounts", "no alicloud_kvstore_account named default",
+          all((r.get("values") or {}).get("account_name") != "default" for r in accounts),
+          "default_accounts=0")
+
+    # (3) KMS 凭据恰三条，覆盖 default / app_rw / cache_ro；输出仍无 password 键。
+    kms = sorted((r.get("values") or {}).get("secret_name")
+                 for r in module_resources(plan) if r.get("type") == "alicloud_kms_secret")
+    expected = ["memberspace-dev-redis-app-rw", "memberspace-dev-redis-cache-ro",
+                "memberspace-dev-redis-default"]
+    check("accounts", "kms secrets are exactly 3", len(kms) == 3, "count=%d" % len(kms))
+    check("accounts", "kms names cover default/app_rw/cache_ro", kms == expected, "names=%s" % kms)
+
+    outputs = plan.get("planned_values", {}).get("outputs", {}) or {}
+    check("accounts", "root outputs still have no password key",
+          not [n for n in outputs if "password" in n.lower()], "keys=%s" % sorted(outputs))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--network", action="store_true")
     ap.add_argument("--params", action="store_true")
     ap.add_argument("--secrets", action="store_true")
+    ap.add_argument("--accounts", action="store_true")
     ap.add_argument("--all", action="store_true")
     args = ap.parse_args()
-    if not any([args.network, args.params, args.secrets, args.all]):
-        ap.error("pick at least one of --network --params --secrets --all")
+    if not any([args.network, args.params, args.secrets, args.accounts, args.all]):
+        ap.error("pick at least one of --network --params --secrets --accounts --all")
 
     plan = load_plan()
     if args.all or args.network:
@@ -149,6 +213,8 @@ def main():
         group_params(plan)
     if args.all or args.secrets:
         group_secrets(plan)
+    if args.all or args.accounts:
+        group_accounts(plan)
 
     failed = [r for r in RESULTS if not r[2]]
     print("")

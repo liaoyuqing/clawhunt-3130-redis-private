@@ -1,4 +1,4 @@
-# 只输出定位信息，不输出任何口令；口令只存在于 KMS 凭据中。
+# 只输出定位信息与凭据名，不输出任何口令；口令只存在于 KMS 凭据与 state（sensitive）。
 
 output "private_hostname" {
   description = "私网连接域名（实例未开公网连接）。"
@@ -26,9 +26,22 @@ output "instance_id" {
 }
 
 output "accounts" {
-  description = "账号与权限映射（不含口令）。"
+  description = "账号 → {account_name, privilege, credential_name} 映射（不含口令）。"
   value = {
-    app_rw   = alicloud_kvstore_account.app_rw.account_name
-    cache_ro = alicloud_kvstore_account.cache_ro.account_name
+    default = {
+      account_name    = "default"
+      privilege       = "ReadWrite"
+      credential_name = alicloud_kms_secret.default.secret_name
+    }
+    app_rw = {
+      account_name    = alicloud_kvstore_account.app_rw.account_name
+      privilege       = alicloud_kvstore_account.app_rw.account_privilege
+      credential_name = alicloud_kms_secret.app_rw.secret_name
+    }
+    cache_ro = {
+      account_name    = alicloud_kvstore_account.cache_ro.account_name
+      privilege       = alicloud_kvstore_account.cache_ro.account_privilege
+      credential_name = alicloud_kms_secret.cache_ro.secret_name
+    }
   }
 }
