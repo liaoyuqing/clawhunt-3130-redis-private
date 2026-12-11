@@ -132,6 +132,31 @@ def group_secrets(plan):
                 hits.append("%s:%d" % (fn, text[:m.start()].count("\n") + 1))
     check("secrets", "no inline password literal in *.tf", not hits, "hits=%s" % hits)
 
+    # repository-wide hygiene scan: no local absolute path (drive letter) anywhere in tracked text
+    markers = ["AI" + chr(25509) + chr(21333), "Claw" + "hunt-3" + chr(92) + "delivery",
+               "Admin" + "istrator"]
+    drive = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:[\\/]")
+    text_ext = (".tf", ".tftest.hcl", ".hcl", ".md", ".py", ".sh", ".log", ".txt",
+                ".json", ".example", ".yml", ".yaml")
+    path_hits = []
+    for dirpath, dirnames, filenames in os.walk(REPO):
+        dirnames[:] = [d for d in dirnames
+                       if d not in (".terraform", "node_modules", "__pycache__", ".git")]
+        for fn in filenames:
+            if not (fn.lower().endswith(text_ext) or fn == ".gitignore"):
+                continue
+            path = os.path.join(dirpath, fn)
+            rel = os.path.relpath(path, REPO)
+            with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            for m in drive.finditer(text):
+                path_hits.append("%s:%d" % (rel, text[:m.start()].count(chr(10)) + 1))
+            for mk in markers:
+                if mk.lower() in text.lower():
+                    path_hits.append("%s:marker=%s" % (rel, mk))
+    check("secrets", "no local absolute path in repository text", not path_hits,
+          "hits=%s" % path_hits[:5])
+
 
 def module_resources(plan):
     return child_module(plan, "module.redis").get("resources", [])

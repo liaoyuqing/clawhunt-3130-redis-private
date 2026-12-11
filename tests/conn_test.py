@@ -44,13 +44,12 @@ def redis_cli():
     if found:
         return found
     for cand in (
-        r"C:\Program Files\Redis\redis-cli.exe",
         "/usr/bin/redis-cli",
         "/usr/local/bin/redis-cli",
     ):
         if os.path.exists(cand):
             return cand
-    raise SystemExit("redis-cli not found; set REDIS_CLI")
+    raise SystemExit("redis-cli not found; set REDIS_CLI (Windows: add the Redis install directory to PATH)")
 
 
 def sanitize(text):

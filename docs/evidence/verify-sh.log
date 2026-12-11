@@ -18,6 +18,7 @@
 [PASS] output count == 4                          count=4
 [PASS] no plaintext password literal in plan json matches=0
 [PASS] no inline password literal in *.tf         hits=[]
+[PASS] no local absolute path in repository text  hits=[]
 [PASS] instance password is not a literal         password=None
 [PASS] instance password marked sensitive         sensitive_values.password=True
 [PASS] instance password references random_password.default.result refs=['random_password.default.result', 'random_password.default']
@@ -29,5 +30,6 @@
 [PASS] kms names cover default/app_rw/cache_ro    names=['memberspace-dev-redis-app-rw', 'memberspace-dev-redis-cache-ro', 'memberspace-dev-redis-default']
 [PASS] root outputs still have no password key    keys=['redis_credential_name', 'redis_private_hostname', 'redis_private_port', 'redis_readonly_credential_name']
 
-summary: 28 passed, 0 failed, 28 total
+summary: 29 passed, 0 failed, 29 total
+
 exit=0

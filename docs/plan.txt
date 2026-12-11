@@ -1,4 +1,4 @@
-
+# Real terraform plan output (terraform 1.9.8, -no-color). Absolute workspace paths were replaced with repository-relative paths.
 Terraform used the selected providers to generate the following execution
 plan. Resource actions are indicated with the following symbols:
   + create
@@ -223,7 +223,7 @@ Warning: "enable_public": [DEPRECATED] Field 'enable_public' has been deprecated
 
 ─────────────────────────────────────────────────────────────────────────────
 
-Saved the plan to: E:\AI接单\ClawHunt-3\delivery\work\3130\repo\out\dev.tfplan
+Saved the plan to: out\dev.tfplan
 
 To perform exactly these actions, run the following command to apply:
-    terraform apply "E:\\AI接单\\ClawHunt-3\\delivery\\work\\3130\\repo\\out\\dev.tfplan"
+    terraform apply "out/dev.tfplan"

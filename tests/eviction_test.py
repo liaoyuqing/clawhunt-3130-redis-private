@@ -45,13 +45,12 @@ def redis_server_binary():
     if found:
         return found
     for cand in (
-        r"C:\Program Files\Redis\redis-server.exe",
         "/usr/bin/redis-server",
         "/usr/local/bin/redis-server",
     ):
         if os.path.exists(cand):
             return cand
-    raise SystemExit("redis-server not found; set REDIS_SERVER")
+    raise SystemExit("redis-server not found; set REDIS_SERVER (Windows: add the Redis install directory to PATH)")
 
 
 def wait_ready(client, seconds=15):
